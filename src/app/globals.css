@@ -28,15 +28,66 @@ body {
   background: linear-gradient(180deg, #f5f3ef 0%, #fcfbf9 100%);
 }
 
+.hero-copy {
+  position: relative;
+  z-index: 1;
+  padding: 1.5rem 1.25rem 1.25rem 20px;
+}
+
+@media (min-width: 768px) {
+  .hero-copy {
+    padding-right: 1.75rem;
+    padding-left: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-warm {
+    display: grid;
+    grid-template-columns: minmax(24rem, 0.9fr) minmax(18rem, 1.1fr);
+    align-items: stretch;
+  }
+
+  .hero-copy {
+    display: flex;
+    align-items: center;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    padding-left: max(32px, (100vw - 1920px) / 2);
+  }
+}
+
 .hero-glow {
   background: radial-gradient(ellipse at center, rgba(242, 196, 0, 0.22), rgba(242, 196, 0, 0) 68%);
 }
 
 .hero-contours {
-  opacity: 0.04;
+  opacity: 0.035;
 }
 
-.quick-card,
+.hero-photo-frame {
+  position: relative;
+  height: 220px;
+}
+
+@media (min-width: 640px) {
+  .hero-photo-frame {
+    height: 260px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-photo-frame {
+    height: auto;
+    min-height: 100%;
+  }
+}
+
+.quick-card {
+  border: 1px solid #bf0010;
+  box-shadow: 0 3px 10px rgba(34, 34, 34, 0.06);
+}
+
 .soft-card,
 .news-card {
   box-shadow: 0 8px 18px rgba(34, 34, 34, 0.05);
@@ -137,12 +188,25 @@ body {
     color 200ms ease;
 }
 
+.btn-solid {
+  box-shadow: 0 6px 14px rgba(191, 0, 16, 0.16);
+}
+
+.btn-line {
+  box-shadow: 0 2px 8px rgba(34, 34, 34, 0.05);
+}
+
 .service-bar {
   background: var(--color-brand);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .quick-card:hover,
+  .quick-card:hover {
+    transform: translateY(-3px);
+    border-color: #bf0010;
+    box-shadow: 0 10px 22px rgba(34, 34, 34, 0.12);
+  }
+
   .soft-card:hover,
   .news-card:hover {
     transform: translateY(-3px);
@@ -164,10 +228,12 @@ body {
 
   .btn-solid:hover {
     background-color: var(--color-brand-dark);
+    box-shadow: 0 8px 18px rgba(143, 0, 12, 0.22);
   }
 
   .btn-line:hover {
     background-color: #fff6f6;
+    box-shadow: 0 4px 12px rgba(191, 0, 16, 0.1);
   }
 
   .text-link:hover {

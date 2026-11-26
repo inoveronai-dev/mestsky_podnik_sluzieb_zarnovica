@@ -87,7 +87,7 @@ const services = [
   },
 ];
 
-const heroAlt = "Budova mestského úradu v Žarnovici, námestie so zeleňou a lavičkami";
+const heroAlt = "Centrum Žarnovice s lavičkami, zeleňou a výhľadom na okolitý kopec";
 
 const heroButton =
   "pressable inline-flex h-12 items-center justify-center gap-2 rounded-[9px] px-5 text-sm font-bold";
@@ -102,12 +102,12 @@ export default function HomePage() {
         <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
           <defs>
             <clipPath id="hero-curve" clipPathUnits="objectBoundingBox">
-              <path d="M0.07,0 C0.055,0.28 0.045,0.55 0.05,0.72 C0.055,0.88 0.065,0.96 0.07,1 L1,1 L1,0 Z" />
+              <path d="M0.042,0 C0.03,0.34 0.026,0.68 0.04,1 L1,1 L1,0 Z" />
             </clipPath>
           </defs>
         </svg>
-        <Container className="relative z-10 flex items-center py-6 lg:min-h-[340px] lg:py-7">
-          <div className="relative w-full max-w-[34rem]">
+        <div className="hero-copy">
+          <div className="relative w-full max-w-[36rem]">
             <svg
               aria-hidden="true"
               focusable="false"
@@ -131,7 +131,7 @@ export default function HomePage() {
               className="hero-glow pointer-events-none absolute inset-x-[-8%] bottom-[-20%] h-28"
             />
             <div className="relative">
-              <h1 className="hero-rise text-[1.85rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[2.15rem] lg:text-[2.85rem] lg:leading-[1.02] xl:text-[3.35rem]">
+              <h1 className="hero-rise text-[1.85rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[2.1rem] lg:text-[2.55rem] lg:leading-[1.02] xl:text-[2.95rem]">
                 Spoločne pre{" "}
                 <br className="hidden lg:block" />
                 <span className="lg:whitespace-nowrap">čistejšiu Žarnovicu.</span>
@@ -152,25 +152,25 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-        </Container>
+        </div>
 
-        <div className="relative h-[210px] sm:h-[250px] lg:absolute lg:inset-y-0 lg:right-0 lg:z-0 lg:h-auto lg:w-[54%] lg:[clip-path:url(#hero-curve)]">
+        <div className="hero-photo-frame z-0 lg:[clip-path:url(#hero-curve)]">
           <Image
             src="/images/hero-mesto.jpg"
             alt={heroAlt}
             fill
             priority
             quality={86}
-            sizes="(min-width: 1024px) 54vw, 100vw"
-            className="hero-photo object-cover object-[52%_64%] brightness-[1.05]"
+            sizes="(min-width: 1024px) 52vw, 100vw"
+            className="hero-photo object-cover object-[center_46%]"
           />
-          <p className="absolute bottom-2 right-2 z-[1] max-w-[15rem] rounded bg-black/60 px-2 py-1 text-right text-xs leading-snug text-white">
+          <p className="absolute bottom-2 right-2 z-[1] max-w-[16rem] rounded bg-black/70 px-2 py-1 text-right text-xs leading-snug text-white">
             <a href="https://commons.wikimedia.org/wiki/User:Lure" className="underline">
               Lure
             </a>
             {", "}
             <a
-              href="https://commons.wikimedia.org/wiki/File:%C5%BDarnovica_04.jpg"
+              href="https://commons.wikimedia.org/wiki/File:%C5%BDarnovica_07.jpg"
               className="underline"
             >
               Wikimedia Commons
@@ -193,10 +193,10 @@ export default function HomePage() {
             <Link
               key={item.href}
               href={item.href}
-              className="quick-card flex h-full min-h-[168px] flex-col items-center justify-center gap-2 rounded-xl border border-line bg-white px-3 py-4 text-center"
+              className="quick-card flex h-full flex-col items-center justify-center gap-2.5 rounded-[12px] border border-[#BF0010] bg-white px-3 py-4 text-center sm:px-4 sm:py-5"
             >
               <item.icon className="h-11 w-11 text-brand" />
-              <span className="text-sm font-bold leading-tight sm:text-base">{item.title}</span>
+              <span className="text-base font-bold leading-tight sm:text-lg lg:text-[1.2rem]">{item.title}</span>
               {"lines" in item && item.lines ? (
                 <span className="text-[13px] font-semibold leading-5 text-muted">
                   {item.lines.map((row) => (
