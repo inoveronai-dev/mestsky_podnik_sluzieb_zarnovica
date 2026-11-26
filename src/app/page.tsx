@@ -98,7 +98,7 @@ export default function HomePage() {
   return (
     <>
       <section className="hero-warm relative overflow-hidden">
-        {/* hero-mesto.jpg is a local, replaceable copy. See README, section Úvodná fotografia. */}
+        {/* hero-centrum-zarnovica.jpg is a local, replaceable copy. See README, section Úvodná fotografia. */}
         <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
           <defs>
             <clipPath id="hero-curve" clipPathUnits="objectBoundingBox">
@@ -156,7 +156,7 @@ export default function HomePage() {
 
         <div className="hero-photo-frame z-0 lg:[clip-path:url(#hero-curve)]">
           <Image
-            src="/images/hero-mesto.jpg"
+            src="/images/hero-centrum-zarnovica.jpg"
             alt={heroAlt}
             fill
             priority
