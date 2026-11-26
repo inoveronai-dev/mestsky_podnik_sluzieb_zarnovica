@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { Container } from "@/components/Container";
-import { FileTable } from "@/components/FileTable";
+import { FileCards } from "@/components/FileCards";
 import { PageHeader } from "@/components/PageHeader";
 import { gdprFiles } from "@/lib/files";
+import { sk } from "@/lib/format";
 import { company } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -16,21 +17,17 @@ export default function PrivacyPage() {
       <PageHeader
         eyebrow="Ochrana údajov"
         title="Ochrana osobných údajov"
-        lead={`${company.legalName}, ${company.street}, ${company.postalCode} ${company.city}, IČO ${company.ico}, je prevádzkovateľom.` }
+        lead={`${company.legalName}, ${company.street}, ${company.postalCode} ${company.city}, IČO ${company.ico}, je prevádzkovateľom.`}
       />
-      <Container className="space-y-6 py-10 text-sm leading-7">
-        <div className="max-w-3xl space-y-6">
-        <p>
-          Údaje z formulára objednávky a podnetu spracúvame len na vybavenie vašej správy. Odošlú sa e-mailom iba vtedy, keď je doručenie nakonfigurované a prijímateľ nie je schránka na doméne mspszc.sk. Ak odoslanie zlyhá alebo nie je nastavené, údaje neukladáme.
-        </p>
-        <p>
-          Vo formulári žiadame rozsah, ktorý podnik zbiera aj na pôvodnom webe: pri objednávke e-mail, telefón a text, voliteľne meno, adresu a identifikačné čísla; pri podnete telefón, názov a opis, voliteľne meno, e-mail a obrázky. Súhlas potvrdzujete zaškrtnutím.
-        </p>
-        <p>
-          Kontakt na obsah: <a className="font-semibold" href={`mailto:${company.email}`}>{company.email}</a>. Informačné povinnosti uverejnené podnikom:
-        </p>
+      <Container className="space-y-6 py-10 text-base lg:py-16">
+        <div className="measure space-y-4">
+          <p>{sk("Údaje z formulára objednávky a podnetu používame len na vybavenie vašej správy. Ak sa správu nepodarí odoslať, neukladáme ju.")}</p>
+          <p>{sk("Pri objednávke žiadame meno, e-mail, telefón, službu a text. Adresu a pri firme aj IČO, DIČ a IČ DPH vypĺňate, ak ich chcete uviesť. Pri podnete žiadame kategóriu, miesto, stručný názov, opis a telefón. Meno, e-mail a fotky sú dobrovoľné. Súhlas potvrdzujete zaškrtnutím.")}</p>
+          <p>
+            Kontakt: <a className="font-bold" href={`mailto:${company.email}`}>{company.email}</a>
+          </p>
         </div>
-        <FileTable files={gdprFiles} caption="Informačné povinnosti" />
+        <FileCards files={gdprFiles} />
       </Container>
     </>
   );

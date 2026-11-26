@@ -12,7 +12,7 @@ import {
 export const runtime = "nodejs";
 
 const notDelivered =
-  "Správu sa nepodarilo odoslať. Odosielanie e-mailov nie je nakonfigurované, preto sme ju neuložili ani neodoslali. Zavolajte na zverejnené číslo alebo napíšte priamo z vlastnej pošty.";
+  "Správu sa nepodarilo odoslať a nič sme neuložili. Zavolajte na +421 903 506 676 alebo napíšte na mspszc@mspszc.sk.";
 
 function flag(value: FormDataEntryValue | null) {
   return value === "1" || value === "on" || value === "true";
@@ -126,6 +126,8 @@ export async function POST(request: Request) {
       phone: text(form, "phone", 40),
       title: text(form, "title", 160),
       message: text(form, "message", 5000),
+      category: text(form, "category", 80),
+      place: text(form, "place", 160),
       anonymize: flag(form.get("anonymize")),
       consent: flag(form.get("consent")),
       companyWebsite: "",
@@ -142,14 +144,16 @@ export async function POST(request: Request) {
     lines = [
       "Nový podnet z webového formulára.",
       "",
-      `Názov: ${input.title}`,
+      `Kategória: ${input.category || "—"}`,
+      `Kde: ${input.place || "—"}`,
+      `O čo ide: ${input.title}`,
       `Meno: ${input.name || "—"}`,
       `E-mail: ${input.email || "—"}`,
       `Telefón: ${input.phone}`,
-      `Anonymizovať meno pri prípadnom zverejnení: ${input.anonymize ? "áno" : "nie"}`,
+      ...(input.anonymize ? ["Žiada anonymizovať meno pri prípadnom zverejnení."] : []),
       `Počet obrázkov: ${files.length}`,
       "",
-      "Text:",
+      "Popis:",
       input.message,
     ];
   } else {
@@ -215,7 +219,7 @@ export async function POST(request: Request) {
     ok: true,
     message:
       kind === "order"
-        ? "Objednávku sme odoslali. Ozveme sa na uvedený kontakt, ak bude potrebné doplnenie."
-        : "Podnet sme odoslali. Ďakujeme.",
+        ? "Ďakujeme, objednávku sme prijali. Ozveme sa vám."
+        : "Ďakujeme, podnet sme prijali. Ak budeme potrebovať doplniť info, zavoláme vám.",
   });
 }

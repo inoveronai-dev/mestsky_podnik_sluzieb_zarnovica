@@ -4,17 +4,11 @@ import { Container } from "@/components/Container";
 export default function NotFound() {
   return (
     <Container className="py-16">
-      <h1 className="text-3xl font-extrabold">Stránka sa nenašla</h1>
-      <p className="mt-3 max-w-xl text-muted">
-        Adresa neexistuje. Pokračujte na úvod, oznamy alebo kontakt.
-      </p>
+      <h1 className="text-3xl font-extrabold lg:text-4xl">Stránka sa nenašla</h1>
+      <p className="measure mt-3 text-muted">Adresa neexistuje. Pokračujte na úvod, zvozový kalendár alebo kontakt.</p>
       <div className="mt-6 flex flex-wrap gap-3">
-        <Link href="/" className="rounded-[9px] bg-brand px-5 py-3 text-sm font-bold text-white">
-          Úvod
-        </Link>
-        <Link href="/oznamy" className="rounded-[9px] border border-line bg-white px-5 py-3 text-sm font-bold">
-          Oznamy
-        </Link>
+        <Link href="/" className="btn btn-primary">Úvod</Link>
+        <Link href="/odpady#kalendar" className="inline-flex min-h-12 items-center rounded-xl border border-line bg-white px-5 font-bold">Zvozový kalendár</Link>
       </div>
     </Container>
   );

@@ -99,7 +99,7 @@ export const announcements: Announcement[] = [
     date: "2025-09-30",
     dateLabel: "30. 9. 2025",
     excerpt:
-      "Ponúkame údržbu a úpravu hrobového miesta. Cena podľa oznamu je od 20 € do 50 € podľa rozsahu.",
+      "Ponúkame údržbu a úpravu hrobového miesta. Cena je od 20 € do 50 € podľa rozsahu.",
     paragraphs: [
       "Mestský podnik služieb Žarnovica s.r.o. ponúka záujemcom kompletné služby spojené s údržbou a úpravou hrobového miesta.",
       "Cena za úpravu hrobového miesta podľa objednávky je od 20 € do 50 € podľa rozsahu znečistenia. Bližšie informácie na telefónnom čísle 0911 320 275.",

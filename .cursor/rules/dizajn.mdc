@@ -1,0 +1,70 @@
+---
+description: Dizajn systém webu Mestského podniku služieb Žarnovica. Dodržuj pri každej úprave vzhľadu, novej stránke alebo komponente.
+globs: src/**/*.tsx,src/**/*.css
+alwaysApply: true
+---
+
+# Dizajn webu MsPS Žarnovica
+
+Web je pre obyvateľov Žarnovice (veľa starších ľudí, väčšina z mobilu). Má byť jednoduchý, čitateľný a mať vlastnú tvár. Nevymýšľaj nové štýly, používaj tento systém. Pri každej zmene skontroluj šírky 375, 768 a 1440 px.
+
+## Nápad
+
+Vizuálna identita vychádza z vlastného zberového auta podniku (žltá korba, červená kabína) a z erbu mesta. Doplnkom je asfalt a dopravné značenie: tmavé karty, žltá prerušovaná čiara, hodiny zberného dvora ako cestovný poriadok.
+
+## Farby (tokeny v `src/app/globals.css`, používaj Tailwind názvy)
+
+| Token | Hodnota | Použitie |
+|---|---|---|
+| `gold` | #FFCC00 | hero na úvode, hlavičky podstránok, tlačidlá na tmavom, čísla v cestovnom poriadku |
+| `gold-soft` | #FFF4C2 | hover riadkov, pozadie ikon, zvýraznenie ceny |
+| `brand` | #B8121B | hlavné tlačidlá, odkazy, dátumy oznamov, ikony |
+| `asphalt` | #1E2328 | tmavé karty (kalendár, cenník, zberný dvor), pätička, mobilná lišta, text |
+| `paper` | #F1F2EF | pozadie stránky |
+| `muted` | #4B535A | sekundárny text |
+| `line` | #DCDFDC | okraje a deliace čiary |
+| `bin-paper/plastic/glass/metal/bio` | | len pri triedení odpadu |
+
+Zakázané: béžové/krémové pozadie, prechody (gradienty), žltý text na bielom.
+
+## Písmo
+
+- Jediná rodina: **Archivo** (`next/font`, premenná `--font-archivo`).
+- Nadpisy `h1–h3` a trieda `.display`: zúžené (`wdth 88`), hrubé. Nastavené globálne, netreba pridávať font triedy.
+- Text: normálna šírka, **18 px**, riadkovanie 1,6. Nikdy menej ako 15 px (`text-sm`).
+- Veľkosti nadpisov: h1 na úvode `text-[2.5rem] sm:text-6xl lg:text-[5.25rem]`, h1 podstránok rieši `PageHeader`, h2 sekcií `text-4xl sm:text-5xl` (na úvode) alebo `text-3xl lg:text-4xl` (podstránky), h3 `text-2xl`.
+- Čísla (časy, ceny, telefóny) s triedou `tabular`.
+- Nepoužívaj: VEĽKÉ PÍSMENÁ v štítkoch, malé nadpisy nad nadpismi („eyebrow“), zvýraznenie jedného slova v nadpise inou farbou.
+
+## Komponenty a triedy (vždy použi existujúce)
+
+- Tlačidlá: `btn btn-primary` (červené), `btn btn-dark`, `btn btn-ghost` (biele s okrajom), `btn btn-yellow` (na tmavom). Na tmavom pozadí sekundárne: `btn border-2 border-white/25 text-white hover:border-white`. Text tlačidla hovorí, čo sa stane („Stiahnuť kalendár (PDF)“, nie „Kliknite sem“). Bez šípok „→“ v texte.
+- Textový odkaz: trieda `link`.
+- Hlavička podstránky: `<PageHeader eyebrow="Sekcia" title="…" lead="…" />` (žltá, s cestičkou „Úvod / Sekcia“).
+- Tmavá karta pre najdôležitejšiu vec na stránke: `on-dark rounded-[28px] bg-asphalt p-6 text-white sm:p-10`. Na stránke najviac jedna, prípadne dve.
+- Zoznamy (dôvody, kontakty, oznamy, ceny): **jeden panel s deliacimi čiarami**, nie desať rovnakých kartičiek: `divide-y divide-line overflow-hidden rounded-[22px] bg-white ring-1 ring-line`.
+- Ikona pri položke: štvorec `h-11 w-11 rounded-xl bg-gold-soft text-brand`, ikony z `lucide-react`, `strokeWidth={2}`.
+- Zaoblenie: 28 px veľké sekcie, 22 px panely a fotky, 12 px (`rounded-xl`) tlačidlá a polia. Okraje cez `ring-1 ring-line`, nie `border`.
+- Súbory na stiahnutie: `FileCards`, rozbaľovacie sekcie: `Disclosure`, stav dvora: `YardStatus` (`tone="dark"` na tmavom, `compact` na mobile), hodiny dvora: `YardTimetable`, nádoba: `BinIcon`.
+- Formulárové polia: `h-14 rounded-xl border-2 border-line … focus:border-asphalt focus:ring-4 focus:ring-gold/60` (pozri `PublicForm.tsx`).
+
+## Rozloženie
+
+- Kontajner `Container` (max 1240 px). Sekcie `py-14 lg:py-20`.
+- Text zarovnaný doľava, odstavce max ~66 znakov (`measure`).
+- Mobil: top úlohy hneď pod hlavičkou, nič nesmie pretekať do strany (pri `whitespace-nowrap` v gride daj rodičovi `min-w-0`), dole je plávajúca lišta Zvoz / Zberný dvor / Zavolať.
+- Fotky: len vlastné fotky podniku (auto MAN, kosenie, štiepkovač, nakladač). Fotobankové nepoužívať na hlavných miestach.
+
+## Pohyb
+
+Bez animácií pri scrollovaní a bez obsahu skrytého animáciou. Povolené: jemný hover (farba, posun o 2 px, zväčšenie fotky o 3 %) a pulzujúca bodka pri „Otvorené“. Rešpektuj `prefers-reduced-motion`.
+
+## Texty
+
+- Slovenčina so správnou diakritikou, oslovenie „vy“, krátke vety, aktívny rod.
+- Žiadne interné poznámky (odkiaľ sú dáta, „súbor na mspszc.sk“, „ak odoslanie nie je nastavené…“).
+- **Nevymýšľaj fakty.** Hodiny, ceny, telefóny, termíny len z `src/lib/*.ts`. Chýbajúci údaj = `[DOPLNIŤ: …]` a zápis do `OTAZKY-PRE-KLIENTA.md`.
+
+## CSS pozor
+
+Vlastné pravidlá v `globals.css` patria do `@layer base` alebo `@layer components`, inak prebijú Tailwind utility. Nepoužívaj skratku `text-wrap` (resetuje `whitespace-nowrap`), používaj `text-wrap-style`.

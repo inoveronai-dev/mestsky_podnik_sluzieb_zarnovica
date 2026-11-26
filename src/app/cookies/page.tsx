@@ -13,17 +13,12 @@ export default function CookiesPage() {
       <PageHeader
         eyebrow="Cookies"
         title="Súbory cookies"
-        lead="Tento web nepoužíva analytické ani marketingové cookies a nenastavuje súhlasový banner, lebo naň nie je dôvod."
+        lead="Tento web nepoužíva analytické ani marketingové cookies a nenastavuje súhlasový banner."
       />
-      <Container className="py-10 text-sm leading-7">
-        <div className="max-w-3xl space-y-4">
-        <p>
-          Stránky sú statické a formulár odosiela údaje až po kliknutí na tlačidlo. Nepoužívame meranie návštevnosti ani reklamné nástroje. Ak prehliadač uloží technický údaj potrebný na samotné zobrazenie, ide o nevyhnutný údaj, nie o profilovanie.
+      <Container className="py-10 lg:py-16">
+        <p className="measure">
+          Stránky sú statické a formulár odošle údaje až po kliknutí na tlačidlo. Nemeriame návštevnosť a nepoužívame reklamu. Ak prehliadač uloží technický údaj potrebný na zobrazenie stránky, ide o nevyhnutný údaj.
         </p>
-        <p>
-          Pôvodný web mspszc.sk používa vlastné nastavenie cookies vrátane služby reCAPTCHA. To sa tohto webu netýka.
-        </p>
-        </div>
       </Container>
     </>
   );

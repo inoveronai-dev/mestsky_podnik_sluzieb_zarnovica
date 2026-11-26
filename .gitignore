@@ -46,3 +46,4 @@ credentials.json
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.redizajn-zaloha/

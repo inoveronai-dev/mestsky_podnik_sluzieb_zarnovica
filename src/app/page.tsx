@@ -1,420 +1,332 @@
+import { ArrowRight, CalendarDays, ClipboardList, Mail, MapPin, Megaphone, Phone, Recycle, Search, Trash2, Truck } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { BinIcon } from "@/components/BinIcon";
 import { Container } from "@/components/Container";
-import {
-  IconArrow,
-  IconCalendar,
-  IconCemetery,
-  IconCoins,
-  IconDocuments,
-  IconExternal,
-  IconMail,
-  IconMedical,
-  IconMegaphone,
-  IconPhone,
-  IconPin,
-  IconRecycle,
-  IconSmartphone,
-  IconSnowflake,
-  IconSpeech,
-  IconTownHall,
-  IconTrash,
-  IconTruck,
-} from "@/components/Icons";
+import { SeasonAlert } from "@/components/SeasonAlert";
+import { YardStatus } from "@/components/YardStatus";
+import { YardTimetable } from "@/components/YardTimetable";
 import { announcements } from "@/lib/announcements";
-import { company, hqDirectionsHref, hqMapEmbedSrc, yard } from "@/lib/site";
+import { sk } from "@/lib/format";
+import { serviceCards } from "@/lib/services";
+import { company, hqDirectionsHref, hqMapEmbedSrc } from "@/lib/site";
+import { sortingBins } from "@/lib/sorting";
 
-const quick = [
-  { href: "/odpady", title: "Odvoz odpadu", icon: IconTrash },
-  {
-    href: "/zberny-dvor",
-    title: "Zberný dvor",
-    icon: IconRecycle,
-    lines: yard.hours.map((row) => ({ day: row.day, hours: row.hours })),
-  },
-  { href: "/cennik", title: "Cenník služieb", icon: IconCoins },
-  { href: "/nahlasit-podnet", title: "Nahlásiť podnet", icon: IconMegaphone },
+const tasks = [
+  { href: "/odpady#kalendar", title: "Kedy je zvoz", hint: "Zvozový kalendár 2026", icon: CalendarDays },
+  { href: "/zberny-dvor", title: "Zberný dvor", hint: "", icon: Recycle, yard: true },
+  { href: "/odpady#triedenie", title: "Ako triediť", hint: "Čo patrí do ktorej nádoby", icon: Trash2 },
+  { href: "/nahlasit-podnet", title: "Nahlásiť problém", hint: "Nádoba, zeleň, sneh, osvetlenie", icon: Megaphone },
+  { href: "/cennik", title: "Cenník", hint: "Platný od 16. 11. 2026", icon: ClipboardList },
+  { href: "/objednat-sluzbu", title: "Objednať službu", hint: "Štiepkovanie, hroby, doprava", icon: Truck },
 ];
 
-const useful = [
-  {
-    href: "https://www.cintoriny.sk/src/index.php?simpleSearch&type=home&city=%C5%BDarnovica",
-    label: "Cintorín",
-    icon: IconCemetery,
-  },
-  {
-    href: "https://odvoz-odpadu.eu/",
-    label: "Odpady v mobile",
-    icon: IconSmartphone,
-  },
-  {
-    href: "https://e-ambulancia.sk/zarnovica/",
-    label: "Zdravotné centrum",
-    name: "Centrum integrovanej zdravotnej starostlivosti",
-    icon: IconMedical,
-  },
-  {
-    href: "https://zmluvy.egov.sk/egov/contracts/orderBy:datum/direction:desc/place:299",
-    label: "Zmluvy a faktúry",
-    name: "Zmluvy, faktúry a objednávky",
-    icon: IconDocuments,
-  },
-  {
-    href: "https://www.zarnovica.sk/",
-    label: "Mesto Žarnovica",
-    icon: IconTownHall,
-  },
+const yardTakes = [
+  { label: "Objemný odpad" },
+  { label: "Drobný stavebný odpad", note: "0,20 €/kg" },
+  { label: "Elektroodpad" },
+  { label: "Nebezpečné odpady z domácností" },
+  { label: "Konáre, lístie a tráva" },
 ];
 
-const services = [
-  {
-    href: "/odpady",
-    title: "Odpadové hospodárstvo",
-    image: "/images/sluzba-zvoz.jpg",
-    alt: "Zberové vozidlo MAN Mestského podniku služieb Žarnovica",
-  },
-  {
-    href: "/sluzby#udrzba-zelene",
-    title: "Údržba zelene",
-    image: "/images/sluzba-kosenie.jpg",
-    alt: "Pracovník podniku kosí verejnú zeleň kosačkou",
-  },
-  {
-    href: "/sluzby#doprava",
-    title: "Doprava a technika",
-    image: "/images/sluzba-nakladac.jpg",
-    alt: "Komunálny nakladač Locust z techniky podniku",
-  },
+const binNote: Record<string, string> = {
+  papier: "modrá nádoba",
+  plasty: "žltá nádoba",
+  sklo: "zelená nádoba",
+  kovy: "červená nádoba",
+  bio: "hnedá nádoba",
+};
+
+const featured = [
+  { id: "zelen", image: "/images/sluzba-kosenie.jpg", alt: "Pracovník podniku kosí verejnú zeleň" },
+  { id: "doprava", image: "/images/sluzba-nakladac.jpg", alt: "Šmykom riadený nakladač podniku" },
 ];
+const moreServices = ["zima", "hroby", "sprava"];
 
-const heroAlt = "Centrum Žarnovice s lavičkami, zeleňou a výhľadom na okolitý kopec";
+function service(id: string) {
+  const item = serviceCards.find((entry) => entry.id === id);
+  if (!item) throw new Error(`Chýba služba ${id}`);
+  return item;
+}
 
-const heroButton =
-  "pressable inline-flex h-12 items-center justify-center gap-2 rounded-[9px] px-5 text-sm font-bold";
+function splitDate(label: string) {
+  const parts = label.split(" ").filter(Boolean);
+  return { dayMonth: `${parts[0]} ${parts[1]}`, year: parts[2] ?? "" };
+}
 
 export default function HomePage() {
-  const news = announcements.filter((item) => item.slug !== "zberny-dvor-5-8-2026").slice(0, 2);
+  const news = announcements.slice(0, 3);
 
   return (
     <>
-      <section className="hero-warm relative overflow-hidden">
-        {/* hero-centrum-zarnovica.jpg is a local, replaceable copy. See README, section Úvodná fotografia. */}
-        <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
-          <defs>
-            <clipPath id="hero-curve" clipPathUnits="objectBoundingBox">
-              <path d="M0.042,0 C0.03,0.34 0.026,0.68 0.04,1 L1,1 L1,0 Z" />
-            </clipPath>
-          </defs>
-        </svg>
-        <div className="hero-copy">
-          <div className="relative w-full max-w-[36rem]">
-            <svg
-              aria-hidden="true"
-              focusable="false"
-              className="hero-contours pointer-events-none absolute left-[-6%] top-[44%] h-[72%] w-[118%] text-ink"
-              viewBox="0 0 560 240"
-              fill="none"
-            >
-              <g stroke="currentColor" strokeWidth="1.25">
-                <path d="M20 210c48-44 108-26 156-64 46-36 98-18 148-46 44-24 96-8 150 14" />
-                <path d="M8 228c54-42 118-24 170-60 50-34 104-16 156-42 48-24 104-6 168 18" />
-                <path d="M48 176c40-36 88-20 126-50 40-30 88-14 132-38" />
-                <path d="M78 154c32-28 72-16 108-40 36-24 76-12 114-32" />
-                <ellipse cx="168" cy="188" rx="74" ry="28" />
-                <ellipse cx="168" cy="188" rx="46" ry="16" />
-                <ellipse cx="392" cy="156" rx="86" ry="34" />
-                <ellipse cx="392" cy="156" rx="54" ry="20" />
-              </g>
-            </svg>
-            <div
-              aria-hidden="true"
-              className="hero-glow pointer-events-none absolute inset-x-[-8%] bottom-[-20%] h-28"
+      <SeasonAlert />
+
+      {/* Hero: žltá ako korba zberového vozidla */}
+      <section className="relative overflow-hidden bg-gold">
+        <Container className="grid items-center gap-8 pb-24 pt-7 sm:pt-12 md:grid-cols-[1.05fr_0.95fr] md:pb-36 lg:gap-12 lg:pt-16">
+          <div>
+            <h1 className="text-[2.5rem] leading-[1.1] text-asphalt sm:text-6xl lg:text-[5.25rem]">
+              Spoločne pre čistejšiu Žarnovicu.
+            </h1>
+            <p className="measure mt-4 text-asphalt/85 sm:mt-5 sm:text-lg lg:text-xl">
+              {sk("Vyvážame odpad, staráme sa o zeleň, cesty v zime a ďalšie služby pre mesto a okolie.")}
+            </p>
+            <div className="mt-6 hidden flex-wrap items-center gap-3 md:flex">
+              <a href={`tel:${company.phoneTel}`} className="btn btn-dark">
+                <Phone aria-hidden className="h-5 w-5" strokeWidth={2} />
+                <span className="tabular">{company.phoneDisplay}</span>
+              </a>
+              <Link href="/zberny-dvor" className="inline-flex min-h-[3.25rem] items-center rounded-xl bg-white/70 px-4">
+                <YardStatus />
+              </Link>
+            </div>
+          </div>
+          <div className="relative hidden md:block">
+            <Image
+              src="/images/sluzba-zvoz.jpg"
+              alt="Červeno-žlté zberové vozidlo MAN s nápisom Žarnovica"
+              width={800}
+              height={500}
+              priority
+              sizes="(min-width: 1240px) 560px, 46vw"
+              className="aspect-[4/3] w-full rounded-[28px] object-cover shadow-[0_30px_60px_-24px_rgba(30,35,40,0.55)]"
             />
-            <div className="relative">
-              <h1 className="hero-rise text-[1.85rem] font-extrabold leading-[1.04] tracking-[-0.03em] text-ink sm:text-[2.1rem] lg:text-[2.55rem] lg:leading-[1.02] xl:text-[2.95rem]">
-                Spoločne pre{" "}
-                <br className="hidden lg:block" />
-                <span className="lg:whitespace-nowrap">čistejšiu Žarnovicu.</span>
-              </h1>
-              <span className="hero-rise hero-d1 mt-2 block h-[5px] w-16 rounded-sm bg-gold" />
-              <p className="hero-rise hero-d2 mt-3 max-w-[32rem] text-[15px] leading-6 text-ink sm:text-base">
-                Zabezpečujeme zber a odvoz odpadu, starostlivosť o verejnú zeleň, údržbu mesta a ďalšie komunálne služby pre čisté a príjemné prostredie v Žarnovici.
+          </div>
+        </Container>
+      </section>
+
+      {/* Tabuľa: čo potrebujete */}
+      <section aria-labelledby="ulohy" className="relative z-10 -mt-16 md:-mt-24">
+        <Container>
+          <div className="overflow-hidden rounded-[28px] bg-white shadow-[0_24px_60px_-28px_rgba(30,35,40,0.45)] ring-1 ring-black/5">
+            <h2 id="ulohy" className="px-4 pt-4 text-2xl sm:px-7 sm:pt-7">Čo potrebujete?</h2>
+            <ul className="mt-3 grid grid-cols-2 lg:grid-cols-3">
+              {tasks.map((task, index) => (
+                <li
+                  key={task.href}
+                  className={`border-line ${index % 2 === 0 ? "border-r" : ""} lg:border-r-0 ${index % 3 !== 2 ? "lg:border-r" : ""} border-t`}
+                >
+                  <Link href={task.href} className="group flex h-full min-h-[4.75rem] items-center gap-3 p-3.5 hover:bg-gold-soft sm:items-start sm:gap-4 sm:p-7">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-asphalt text-gold sm:h-12 sm:w-12 sm:rounded-xl">
+                      <task.icon aria-hidden className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2} />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="display block text-lg font-bold leading-[1.1] group-hover:text-brand sm:text-2xl">{task.title}</span>
+                      {"yard" in task ? (
+                        <>
+                          <span className="mt-1 block sm:hidden"><YardStatus className="text-sm" compact /></span>
+                          <span className="mt-1 hidden sm:block"><YardStatus className="text-sm" /></span>
+                        </>
+                      ) : (
+                        <span className="mt-1 hidden text-muted sm:block">{task.hint}</span>
+                      )}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Container>
+      </section>
+
+      {/* Zberný dvor ako cestovný poriadok */}
+      <section className="py-14 lg:py-20">
+        <Container>
+          <div className="on-dark grid gap-10 overflow-hidden rounded-[28px] bg-asphalt px-5 py-7 text-white sm:p-10 lg:grid-cols-[0.9fr_1.25fr_0.95fr] lg:gap-12">
+            <div className="min-w-0">
+              <h2 className="text-4xl xl:text-5xl">Zberný dvor</h2>
+              <YardStatus className="mt-4 sm:text-lg" tone="dark" />
+              <p className="mt-4 flex items-start gap-2 text-white/80">
+                <MapPin aria-hidden className="mt-1 h-5 w-5 shrink-0 text-gold" strokeWidth={2} />
+                {company.street}, {company.city}
               </p>
-              <div className="hero-rise hero-d3 mt-4 flex flex-wrap gap-3">
-                <Link href="/objednat-sluzbu" className={`${heroButton} btn-solid bg-brand text-white`}>
-                  <IconTruck className="h-5 w-5" />
-                  Objednať službu
-                </Link>
-                <Link href="/kontakt" className={`${heroButton} btn-line border border-brand bg-white text-brand`}>
-                  <IconPhone className="h-5 w-5" />
-                  Kontakty
-                </Link>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a href={hqDirectionsHref()} target="_blank" rel="noreferrer" className="btn btn-yellow">Navigovať</a>
+                <Link href="/zberny-dvor" className="btn border-2 border-white/25 text-white hover:border-white">Viac o dvore</Link>
               </div>
             </div>
-          </div>
-        </div>
 
-        <div className="hero-photo-frame z-0 lg:[clip-path:url(#hero-curve)]">
-          <Image
-            src="/images/hero-centrum-zarnovica.jpg"
-            alt={heroAlt}
-            fill
-            priority
-            quality={86}
-            sizes="(min-width: 1024px) 52vw, 100vw"
-            className="hero-photo object-cover object-[center_46%]"
-          />
-          <p className="absolute bottom-2 right-2 z-[1] max-w-[16rem] rounded bg-black/70 px-2 py-1 text-right text-xs leading-snug text-white">
-            <a href="https://commons.wikimedia.org/wiki/User:Lure" className="underline">
-              Lure
-            </a>
-            {", "}
-            <a
-              href="https://commons.wikimedia.org/wiki/File:%C5%BDarnovica_07.jpg"
-              className="underline"
-            >
-              Wikimedia Commons
-            </a>
-            {", "}
-            <a
-              href="https://creativecommons.org/licenses/by-sa/4.0/deed.sk"
-              className="whitespace-nowrap underline"
-            >
-              CC BY-SA 4.0
-            </a>
-            . Orez a kompresia.
-          </p>
-        </div>
-      </section>
+            <YardTimetable className="self-center" />
 
-      <section aria-label="Rýchle odkazy" className="section-fade pt-4">
-        <Container className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {quick.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="quick-card flex h-full min-h-[134px] flex-col items-center justify-center gap-1.5 rounded-[12px] border border-[#BF0010] bg-white px-3 py-3 text-center lg:min-h-[141px] lg:gap-2 lg:px-3.5"
-            >
-              <item.icon className="h-9 w-9 text-brand" />
-              <span className="text-base font-bold leading-tight lg:text-lg">{item.title}</span>
-              {"lines" in item && item.lines ? (
-                <span className="text-[13px] font-semibold leading-5 text-muted">
-                  {item.lines.map((row) => (
-                    <span key={row.day} className="block">
-                      {row.day}: <span className="whitespace-nowrap">{row.hours}</span>
-                    </span>
-                  ))}
-                </span>
-              ) : null}
-            </Link>
-          ))}
-        </Container>
-      </section>
-
-      <section className="section-fade pt-3">
-        <Container>
-          <Link href="/odpady#kalendar" className="pressable text-link inline-flex items-center gap-2 text-sm font-bold text-brand">
-            <IconCalendar className="h-5 w-5" />
-            <span className="underline decoration-brand underline-offset-4">Zvozový kalendár</span>
-            <IconArrow className="link-arrow h-4 w-4" />
-          </Link>
-        </Container>
-      </section>
-
-      <section className="section-fade pt-3">
-        <Container>
-          <div className="flex flex-col gap-2 rounded-xl border border-[#f3e4ae] bg-sun px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-            <div className="flex items-center gap-3">
-              <IconSnowflake className="h-7 w-7 shrink-0 text-brand" />
-              <h2 className="text-base font-extrabold">Zimná údržba 2026/2027</h2>
+            <div className="min-w-0">
+              <h3 className="text-2xl">Čo môžete doniesť</h3>
+              <ul className="mt-3 space-y-2">
+                {yardTakes.map((item) => (
+                  <li key={item.label} className="flex items-baseline justify-between gap-3 border-b border-white/10 pb-2">
+                    <span>{item.label}</span>
+                    {item.note ? <span className="tabular shrink-0 font-bold text-gold">{item.note}</span> : null}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-sm text-white/60">Pre poplatníkov na území mesta Žarnovica.</p>
             </div>
-            <Link href="/oznamy/operacny-plan-zimnej-udrzby-2026-2027" className="pressable text-link inline-flex items-center gap-1 text-sm font-bold text-ink">
-              Dôležité informácie
-              <IconArrow className="link-arrow h-4 w-4 text-brand" />
-            </Link>
           </div>
         </Container>
       </section>
 
-      <section aria-labelledby="uzitocne-odkazy" className="section-fade pt-4">
+      {/* Triedenie: farby nádob */}
+      <section aria-labelledby="triedenie-h" className="pb-14 lg:pb-20">
         <Container>
-          <h2 id="uzitocne-odkazy" className="text-sm font-extrabold tracking-tight">
-            Užitočné odkazy
-          </h2>
-          <span className="mt-1 block h-0.5 w-8 rounded-sm bg-gold" />
-          <ul className="mt-2.5 grid grid-cols-2 gap-2 lg:grid-cols-5">
-            {useful.map((item) => (
-              <li key={item.href} className="min-w-0">
-                <a
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={"name" in item ? item.name : undefined}
-                  className="soft-card pressable flex h-full min-h-11 min-w-0 items-center gap-1.5 rounded-[11px] border border-line bg-white px-1.5 py-2 sm:gap-2 sm:px-2.5"
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="triedenie-h" className="text-4xl sm:text-5xl">Ako triediť</h2>
+            <Link href="/odpady#triedenie" className="link">Celé pravidlá triedenia</Link>
+          </div>
+          <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {sortingBins.map((bin) => (
+              <li key={bin.id}>
+                <Link
+                  href="/odpady#triedenie"
+                  className="flex h-full min-h-36 flex-col justify-between rounded-2xl p-4 transition-transform hover:-translate-y-0.5"
+                  style={{ background: bin.color, color: bin.ink }}
                 >
-                  <item.icon className="h-6 w-6 shrink-0 text-brand" />
-                  <span className="min-w-0 flex-1 text-sm font-bold leading-tight tracking-tight">{item.label}</span>
-                  <IconExternal className="h-3 w-3 shrink-0 text-muted" />
-                </a>
+                  <BinIcon className="h-10 w-10 opacity-90" />
+                  <span>
+                    <span className="display block text-2xl font-bold">{bin.title}</span>
+                    <span className="block text-sm opacity-85">{binNote[bin.id]}</span>
+                  </span>
+                </Link>
               </li>
             ))}
+            <li>
+              <Link href="/odpady#triedenie" className="flex h-full min-h-36 flex-col justify-between rounded-2xl border-2 border-dashed border-asphalt/30 bg-white p-4 hover:border-asphalt">
+                <Search aria-hidden className="h-9 w-9 text-brand" strokeWidth={2} />
+                <span>
+                  <span className="display block text-2xl font-bold">Kam s tým?</span>
+                  <span className="block text-sm text-muted">Vyhľadajte odpad</span>
+                </span>
+              </Link>
+            </li>
           </ul>
         </Container>
       </section>
 
-      <section className="section-fade pt-5 pb-1">
+      {/* Služby */}
+      <section aria-labelledby="sluzby-h" className="bg-white py-14 lg:py-20">
         <Container>
-          <h2 className="text-3xl font-extrabold tracking-tight">Ako vám môžeme pomôcť?</h2>
-          <span className="mt-2 block h-1 w-12 rounded-sm bg-gold" />
-          <div className="mt-5 grid gap-4 lg:grid-cols-3">
-            {services.map((service) => (
-              <Link key={service.title} href={service.href} className="service-card group block overflow-hidden rounded-xl">
-                <span className="block overflow-hidden">
-                  <Image
-                    src={service.image}
-                    alt={service.alt}
-                    width={800}
-                    height={500}
-                    className="service-photo aspect-[16/10] w-full object-cover"
-                  />
-                </span>
-                <span className="service-bar flex items-center justify-between gap-3 px-4 py-3 text-white">
-                  <span className="text-base font-bold leading-snug">{service.title}</span>
-                  <IconArrow className="service-arrow h-4 w-4 shrink-0" />
-                </span>
-              </Link>
-            ))}
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="sluzby-h" className="text-4xl sm:text-5xl">Naše služby</h2>
+            <Link href="/sluzby" className="link">Všetky služby</Link>
           </div>
-        </Container>
-      </section>
-
-      <section className="section-fade bg-paper py-8">
-        <Container>
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <h2 className="text-3xl font-extrabold tracking-tight">Aktuálne oznamy</h2>
-              <span className="mt-2 block h-1 w-12 rounded-sm bg-gold" />
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_1fr_0.9fr]">
+            {featured.map((entry) => {
+              const item = service(entry.id);
+              return (
+                <article key={entry.id} className="group">
+                  <Link href={item.info} className="block overflow-hidden rounded-[22px]">
+                    <Image
+                      src={entry.image}
+                      alt={entry.alt}
+                      width={800}
+                      height={500}
+                      sizes="(min-width: 1024px) 400px, 100vw"
+                      className="aspect-[4/3] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </Link>
+                  <h3 className="mt-4 text-2xl">
+                    <Link href={item.info} className="hover:text-brand">{item.title}</Link>
+                  </h3>
+                  <p className="mt-1 text-muted">{item.text}</p>
+                  {item.price ? <p className="mt-2 font-bold">{item.price}</p> : null}
+                  {item.order ? (
+                    <Link href={item.order} className="link mt-3 inline-block">Objednať</Link>
+                  ) : null}
+                </article>
+              );
+            })}
+            <div className="rounded-[22px] bg-paper p-6">
+              <h3 className="text-2xl">Ďalej sa staráme o</h3>
+              <ul className="mt-2 divide-y divide-line">
+                {moreServices.map((id) => {
+                  const item = service(id);
+                  return (
+                    <li key={id}>
+                      <Link href={item.info} className="group flex items-start justify-between gap-3 py-4">
+                        <span>
+                          <span className="block font-bold group-hover:text-brand">{item.title}</span>
+                          {item.price ? <span className="block text-sm text-muted">{item.price}</span> : null}
+                        </span>
+                        <ArrowRight aria-hidden className="mt-1 h-5 w-5 shrink-0 text-brand" strokeWidth={2} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+              <Link href="/objednat-sluzbu" className="btn btn-primary mt-4 w-full">Objednať službu</Link>
             </div>
-            <Link href="/oznamy" className="pressable text-link hidden text-sm font-bold text-brand sm:inline">
-              Všetky oznamy
-            </Link>
-          </div>
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            {news.map((item) => (
-              <Link
-                key={item.slug}
-                href={`/oznamy/${item.slug}`}
-                className="news-card pressable flex h-full gap-3 rounded-xl border border-line bg-white p-4"
-              >
-                {item.slug.includes("zimn") ? (
-                  <IconSnowflake className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-                ) : (
-                  <IconMegaphone className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-                )}
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-muted">
-                    <time dateTime={item.date}>{item.dateLabel}</time>
-                  </span>
-                  <span className="mt-1 block font-extrabold leading-snug">{item.title}</span>
-                  <span className="mt-1 block text-sm leading-6 text-muted">{item.excerpt}</span>
-                </span>
-                <IconArrow className="link-arrow mt-1 h-4 w-4 shrink-0 text-brand" />
-              </Link>
-            ))}
-          </div>
-          <Link href="/oznamy" className="pressable text-link mt-4 inline-flex text-sm font-bold text-brand sm:hidden">
-            Všetky oznamy
-          </Link>
-        </Container>
-      </section>
-
-      <section aria-labelledby="podnet-vyzva" className="section-fade pt-6">
-        <Container>
-          <div className="flex flex-col gap-3 rounded-xl border border-[#f0d4d6] bg-[#fff0f1] px-4 py-3 sm:flex-row sm:items-center sm:px-5">
-            <div className="flex min-w-0 flex-1 items-start gap-3">
-              <IconSpeech className="h-8 w-8 shrink-0 text-brand" />
-              <div>
-                <h2 id="podnet-vyzva" className="text-base font-extrabold">
-                  Pomôžte nám zlepšovať Žarnovicu
-                </h2>
-                <p className="mt-0.5 max-w-3xl text-sm leading-6 text-muted">
-                  Máte podnet, pripomienku alebo ste si všimli problém? Dajte nám vedieť.
-                </p>
-              </div>
-            </div>
-            <Link href="/nahlasit-podnet" className="pressable btn-solid inline-flex items-center justify-center gap-2 rounded-[9px] bg-brand px-4 py-2.5 text-sm font-bold text-white">
-              Pridať podnet
-              <IconArrow className="link-arrow h-4 w-4" />
-            </Link>
           </div>
         </Container>
       </section>
 
-      <section aria-labelledby="otazka-kontakt" className="section-fade mt-6 bg-white py-7">
+      {/* Oznamy */}
+      <section aria-labelledby="oznamy-h" className="py-14 lg:py-20">
+        <Container className="grid gap-8 lg:grid-cols-[0.8fr_2fr]">
+          <div>
+            <h2 id="oznamy-h" className="text-4xl sm:text-5xl">Oznamy</h2>
+            <p className="mt-3 text-muted">Novinky o zvoze, zbernom dvore a službách.</p>
+            <Link href="/oznamy" className="btn btn-ghost mt-5">Všetky oznamy</Link>
+          </div>
+          <ul className="divide-y divide-line overflow-hidden rounded-[22px] bg-white ring-1 ring-line">
+            {news.map((item) => {
+              const date = splitDate(item.dateLabel);
+              return (
+                <li key={item.slug}>
+                  <Link href={`/oznamy/${item.slug}`} className="group grid gap-2 p-5 hover:bg-gold-soft sm:grid-cols-[8.5rem_1fr] sm:gap-4 sm:p-6">
+                    <time dateTime={item.date} className="display flex items-baseline gap-2 leading-none sm:block">
+                      <span className="tabular block whitespace-nowrap text-2xl font-extrabold text-brand sm:text-4xl">{date.dayMonth}</span>
+                      <span className="tabular mt-1 block text-sm font-bold text-muted">{date.year}</span>
+                    </time>
+                    <span>
+                      <span className="display block text-xl font-bold leading-snug group-hover:text-brand sm:text-2xl">{item.title}</span>
+                      <span className="mt-1 block text-muted">{item.excerpt}</span>
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Container>
+      </section>
+
+      {/* Kontakt */}
+      <section aria-labelledby="kontakt-h" className="pb-16 lg:pb-24">
         <Container>
-          <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
-            <div>
-              <h2 id="otazka-kontakt" className="text-3xl font-extrabold tracking-tight">
-                Máte otázku? Ozvite sa nám.
-              </h2>
-              <span className="mt-2 block h-1 w-12 rounded-sm bg-gold" />
-              <p className="mt-3 max-w-xl text-sm leading-6 text-muted">
-                Radi vám pomôžeme s informáciami o službách, odpadoch či zbernom dvore.
-              </p>
-              <a href={`tel:${company.phoneTel}`} className="mt-4 inline-flex items-center gap-2 text-2xl font-extrabold tracking-tight whitespace-nowrap">
-                <IconPhone className="h-6 w-6 text-brand" />
+          <div className="grid overflow-hidden rounded-[28px] bg-white ring-1 ring-line lg:grid-cols-2">
+            <div className="p-6 sm:p-10">
+              <h2 id="kontakt-h" className="text-4xl sm:text-5xl">Ozvite sa nám</h2>
+              <p className="mt-3 text-muted">Radi poradíme so zvozom, zberným dvorom aj objednávkou.</p>
+              <a href={`tel:${company.phoneTel}`} className="display tabular mt-6 flex items-center gap-3 text-3xl font-extrabold hover:text-brand sm:text-4xl">
+                <Phone aria-hidden className="h-7 w-7 text-brand" strokeWidth={2.25} />
                 {company.phoneDisplay}
               </a>
-              <p className="mt-1 text-sm text-muted">Všeobecné informácie</p>
-              <a href={`mailto:${company.email}`} className="mt-3 inline-flex items-center gap-2 font-semibold">
-                <IconMail className="h-5 w-5 text-brand" />
+              <a href={`mailto:${company.email}`} className="mt-3 flex items-center gap-3 text-lg font-bold hover:text-brand">
+                <Mail aria-hidden className="h-6 w-6 text-brand" strokeWidth={2} />
                 {company.email}
               </a>
-              <div>
-                <Link href="/kontakt" className="pressable btn-line mt-5 inline-flex items-center gap-2 rounded-[9px] border border-brand bg-white px-4 py-2.5 text-sm font-bold text-brand">
-                  Všetky kontakty
-                  <IconArrow className="link-arrow h-4 w-4" />
-                </Link>
+              <p className="mt-3 flex items-center gap-3 text-lg">
+                <MapPin aria-hidden className="h-6 w-6 shrink-0 text-brand" strokeWidth={2} />
+                {company.street}, {company.postalCode} {company.city}
+              </p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href="/kontakt" className="btn btn-dark">Kontakty podľa témy</Link>
+                <a href={hqDirectionsHref()} target="_blank" rel="noreferrer" className="btn btn-ghost">Navigovať</a>
               </div>
             </div>
-
-            <div>
-              <h2 className="text-2xl font-extrabold tracking-tight">Kde nás nájdete</h2>
-              <p className="mt-2 flex gap-2 text-sm leading-6">
-                <IconPin className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
-                <span>
-                  {company.street}, {company.postalCode} {company.city}
-                </span>
-              </p>
+            <div className="relative min-h-80 bg-paper">
               <iframe
-                title="Mapa sídla na Partizánskej ulici 1043/84 v Žarnovici"
+                title="Mapa: sídlo podniku a zberný dvor, Partizánska ulica 1043/84, Žarnovica"
                 src={hqMapEmbedSrc()}
                 loading="lazy"
                 referrerPolicy="no-referrer-when-downgrade"
-                tabIndex={-1}
-                className="pointer-events-none mt-3 h-[300px] w-full rounded-xl border border-line"
+                className="absolute inset-0 h-full w-full"
               />
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs text-muted">
-                  <a
-                    href="https://www.openstreetmap.org/copyright"
-                    className="underline"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    © prispievatelia OpenStreetMap
-                  </a>
-                </p>
-                <a
-                  href={hqDirectionsHref()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pressable btn-line inline-flex items-center gap-2 rounded-[9px] border border-brand bg-white px-4 py-2.5 text-sm font-bold text-brand"
-                >
-                  Navigovať
-                  <IconArrow className="link-arrow h-4 w-4" />
-                </a>
-              </div>
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                className="absolute bottom-2 left-2 rounded-md bg-white/90 px-2 py-0.5 text-xs text-muted"
+                target="_blank"
+                rel="noreferrer"
+              >
+                © prispievatelia OpenStreetMap
+              </a>
             </div>
           </div>
         </Container>

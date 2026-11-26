@@ -4,6 +4,7 @@ import { announcements } from "@/lib/announcements";
 const paths = [
   "",
   "/sluzby",
+  "/o-nas",
   "/odpady",
   "/zberny-dvor",
   "/cennik",

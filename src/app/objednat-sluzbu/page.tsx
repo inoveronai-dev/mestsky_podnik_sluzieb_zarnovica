@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { Phone } from "lucide-react";
 import { Container } from "@/components/Container";
+import { OrderForm } from "@/components/OrderForm";
 import { PageHeader } from "@/components/PageHeader";
-import { PublicForm } from "@/components/PublicForm";
 import { company } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Objednať službu",
-  description: "Objednávka služieb Mestského podniku služieb Žarnovica. Povinný je e-mail, telefón a text objednávky.",
+  description: "Objednávka štiepkovania, úpravy hrobu, dopravy a ďalších služieb Mestského podniku služieb Žarnovica.",
 };
 
 export default function OrderPage() {
@@ -15,19 +17,22 @@ export default function OrderPage() {
       <PageHeader
         eyebrow="Objednávka"
         title="Objednať službu"
-        lead="Formulár kopíruje údaje, ktoré podnik zbiera v online objednávke: kontakt, adresu, identifikačné čísla a text objednávky."
+        lead="Vyberte službu, napíšte adresu a kontakt. Záväzná cena je v aktuálnom cenníku."
       />
-      <Container className="grid gap-8 py-10 lg:grid-cols-[0.8fr_1.2fr]">
-        <aside className="text-sm leading-7 text-muted">
-          <p>
-            Ak formulár hlási, že odoslanie nie je nastavené, správa sa nikam neposlala. Zavolajte na{" "}
-            <a className="font-semibold text-ink" href={`tel:${company.phoneTel}`}>{company.phoneDisplay}</a>{" "}
-            alebo napíšte na{" "}
-            <a className="font-semibold text-ink" href={`mailto:${company.email}`}>{company.email}</a>.
+      <Container className="grid gap-6 py-10 lg:grid-cols-[0.7fr_1.3fr] lg:gap-10 lg:py-16">
+        <aside className="on-dark h-fit rounded-[22px] bg-asphalt p-6 text-white lg:sticky lg:top-28">
+          <p className="display text-2xl font-bold">Radšej zavoláte?</p>
+          <a href={`tel:${company.phoneTel}`} className="mt-5 btn btn-yellow">
+            <Phone aria-hidden className="h-5 w-5" strokeWidth={2} />
+            {company.phoneDisplay}
+          </a>
+          <p className="mt-4">
+            <a className="font-bold underline decoration-2 underline-offset-4" href={`mailto:${company.email}`}>{company.email}</a>
           </p>
-          <p className="mt-3">Ceny sú v zverejnenom cenníku, nie v tomto formulári.</p>
         </aside>
-        <PublicForm kind="order" />
+        <Suspense fallback={<p>Načítavam formulár…</p>}>
+          <OrderForm />
+        </Suspense>
       </Container>
     </>
   );
