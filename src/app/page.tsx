@@ -193,10 +193,10 @@ export default function HomePage() {
             <Link
               key={item.href}
               href={item.href}
-              className="quick-card flex h-full flex-col items-center justify-center gap-2.5 rounded-[12px] border border-[#BF0010] bg-white px-3 py-4 text-center sm:px-4 sm:py-5"
+              className="quick-card flex h-full min-h-[134px] flex-col items-center justify-center gap-1.5 rounded-[12px] border border-[#BF0010] bg-white px-3 py-3 text-center lg:min-h-[141px] lg:gap-2 lg:px-3.5"
             >
-              <item.icon className="h-11 w-11 text-brand" />
-              <span className="text-base font-bold leading-tight sm:text-lg lg:text-[1.2rem]">{item.title}</span>
+              <item.icon className="h-9 w-9 text-brand" />
+              <span className="text-base font-bold leading-tight lg:text-lg">{item.title}</span>
               {"lines" in item && item.lines ? (
                 <span className="text-[13px] font-semibold leading-5 text-muted">
                   {item.lines.map((row) => (
