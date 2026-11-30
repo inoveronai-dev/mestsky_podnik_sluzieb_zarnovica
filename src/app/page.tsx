@@ -38,10 +38,10 @@ const binNote: Record<string, string> = {
 };
 
 const featured = [
+  { id: "odvoz", image: "/images/sluzba-zvoz.jpg", alt: "Červeno-žlté zberové vozidlo MAN s nápisom Žarnovica" },
   { id: "zelen", image: "/images/sluzba-kosenie.jpg", alt: "Pracovník podniku kosí verejnú zeleň" },
-  { id: "doprava", image: "/images/sluzba-nakladac.jpg", alt: "Šmykom riadený nakladač podniku" },
 ];
-const moreServices = ["zima", "hroby", "sprava"];
+const moreServices = ["doprava", "zima", "hroby", "sprava"];
 
 function service(id: string) {
   const item = serviceCards.find((entry) => entry.id === id);
@@ -61,36 +61,49 @@ export default function HomePage() {
     <>
       <SeasonAlert />
 
-      {/* Hero: žltá ako korba zberového vozidla */}
-      <section className="relative overflow-hidden bg-gold">
-        <Container className="grid items-center gap-8 pb-24 pt-7 sm:pt-12 md:grid-cols-[1.05fr_0.95fr] md:pb-36 lg:gap-12 lg:pt-16">
-          <div>
-            <h1 className="text-[2.5rem] leading-[1.1] text-asphalt sm:text-6xl lg:text-[5.25rem]">
+      {/* Hero: letecký pohľad na mesto, biely nadpis priamo na stmavenej fotke */}
+      <section className="on-dark relative isolate overflow-hidden bg-asphalt text-white">
+        <Image
+          src="/images/hero-zarnovica-letecky.jpg"
+          alt="Letecký pohľad na Žarnovicu: sídlisko, centrum mesta a okolité kopce"
+          fill
+          priority
+          sizes="100vw"
+          className="-z-10 object-cover object-[65%_center] md:object-[center_55%]"
+        />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-asphalt/90 via-asphalt/35 to-asphalt/15" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-asphalt/80 via-asphalt/35 to-transparent" />
+
+        <a
+          href="https://www.facebook.com/photo.php?fbid=206025132101401"
+          target="_blank"
+          rel="noreferrer"
+          className="absolute right-3 top-3 rounded-md bg-black/35 px-2 py-0.5 text-[11px] text-white/85 hover:text-white"
+        >
+          Foto: Mesto Žarnovica
+        </a>
+
+        <Container className="flex min-h-[340px] items-end pb-24 pt-16 sm:min-h-[460px] md:min-h-[620px] md:pb-36 lg:min-h-[700px]">
+          <div className="max-w-[720px]">
+            <h1 className="text-[2.5rem] leading-[1.18] text-white [text-shadow:0_2px_24px_rgba(0,0,0,0.35)] sm:text-6xl lg:text-[5.5rem]">
               Spoločne pre čistejšiu Žarnovicu.
             </h1>
-            <p className="measure mt-4 text-asphalt/85 sm:mt-5 sm:text-lg lg:text-xl">
+            <p className="measure mt-5 hidden text-lg text-white/85 sm:block lg:text-xl">
               {sk("Vyvážame odpad, staráme sa o zeleň, cesty v zime a ďalšie služby pre mesto a okolie.")}
             </p>
-            <div className="mt-6 hidden flex-wrap items-center gap-3 md:flex">
-              <a href={`tel:${company.phoneTel}`} className="btn btn-dark">
+            <div className="mt-7 hidden flex-wrap items-center gap-3 sm:flex">
+              <Link href="/odpady#kalendar" className="btn btn-yellow">
+                <CalendarDays aria-hidden className="h-5 w-5" strokeWidth={2} />
+                Kedy je zvoz
+              </Link>
+              <a href={`tel:${company.phoneTel}`} className="btn border-2 border-white/30 text-white backdrop-blur-sm hover:border-white">
                 <Phone aria-hidden className="h-5 w-5" strokeWidth={2} />
                 <span className="tabular">{company.phoneDisplay}</span>
               </a>
-              <Link href="/zberny-dvor" className="inline-flex min-h-[3.25rem] items-center rounded-xl bg-white/70 px-4">
-                <YardStatus />
+              <Link href="/zberny-dvor" className="inline-flex min-h-[3.25rem] items-center rounded-xl bg-white/10 px-4 backdrop-blur-sm hover:bg-white/15">
+                <YardStatus tone="dark" />
               </Link>
             </div>
-          </div>
-          <div className="relative hidden md:block">
-            <Image
-              src="/images/sluzba-zvoz.jpg"
-              alt="Červeno-žlté zberové vozidlo MAN s nápisom Žarnovica"
-              width={800}
-              height={500}
-              priority
-              sizes="(min-width: 1240px) 560px, 46vw"
-              className="aspect-[4/3] w-full rounded-[28px] object-cover shadow-[0_30px_60px_-24px_rgba(30,35,40,0.55)]"
-            />
           </div>
         </Container>
       </section>

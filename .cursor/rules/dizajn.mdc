@@ -53,7 +53,7 @@ Zakázané: béžové/krémové pozadie, prechody (gradienty), žltý text na bi
 - Kontajner `Container` (max 1240 px). Sekcie `py-14 lg:py-20`.
 - Text zarovnaný doľava, odstavce max ~66 znakov (`measure`).
 - Mobil: top úlohy hneď pod hlavičkou, nič nesmie pretekať do strany (pri `whitespace-nowrap` v gride daj rodičovi `min-w-0`), dole je plávajúca lišta Zvoz / Zberný dvor / Zavolať.
-- Fotky: len vlastné fotky podniku (auto MAN, kosenie, štiepkovač, nakladač). Fotobankové nepoužívať na hlavných miestach.
+- Fotky: úvod = letecký pohľad na mesto `/images/hero-zarnovica-letecky.jpg` (zdroj: Mesto Žarnovica, uvádzať „Foto: Mesto Žarnovica“) na celú šírku, stmavená zľava a zdola, biely nadpis priamo na fotke, žlté tlačidlo „Kedy je zvoz“, tabuľa „Čo potrebujete?“ zasahuje do spodku fotky (vzor: BSR Berlín, AWM Mníchov). Inak len vlastné fotky podniku (auto MAN pri Odvoze odpadu, kosenie, štiepkovač, nakladač). Fotobankové nepoužívať na hlavných miestach.
 
 ## Pohyb
 
